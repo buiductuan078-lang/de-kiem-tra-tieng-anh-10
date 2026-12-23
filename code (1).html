@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn tập Tiếng Anh - Ninh Bình</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #166534;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      text-align: center;
+      border-top: 4px solid var(--primary);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    #score-box {
+      display: none;
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      border-left: 5px solid var(--primary);
+      text-align: center;
+    }
+
+    #score-box h2 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    #score-box .stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .stat-correct { color: var(--correct-text); }
+    .stat-wrong { color: var(--wrong-text); }
+
+    .section {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .subsection-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      color: #374151;
+    }
+
+    .passage-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid #64748b;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.96rem;
+    }
+
+    .passage-box h4 {
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .passage-box p + p {
+      margin-top: 8px;
+    }
+
+    .sign-box {
+      background: #fffbeb;
+      border: 2px dashed #d97706;
+      padding: 12px 16px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 700;
+      color: #92400e;
+      margin: 8px 0 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .question-card {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-card:last-child {
+      border-bottom: none;
+    }
+
+    .q-text {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-size: 0.95rem;
+    }
+
+    .option-label:hover {
+      background: #f9fafb;
+      border-color: #cbd5e1;
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .option-label.correct {
+      background-color: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-label.wrong {
+      background-color: var(--wrong-bg) !important;
+      border-color: var(--wrong-border) !important;
+      color: var(--wrong-text);
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      margin-top: 6px;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .text-input.correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .text-input.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 600;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      border-left: 3px solid #64748b;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.is-correct {
+      background: #f0fdf4;
+      border-left-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .feedback.is-wrong {
+      background: #fef2f2;
+      border-left-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 24px 0 40px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .btn-reset:hover {
+      background: #d1d5db;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .section { padding: 16px; }
+      .options { grid-template-columns: 1fr; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ĐỀ ÔN TẬP TIẾNG ANH</h1>
+      <p>Gồm 25 câu hỏi (Câu 11 – 35) | Phần B, C & D</p>
+    </header>
+
+    <div id="score-box">
+      <h2 id="score-title">Kết quả bài làm</h2>
+      <div class="stats">
+        <span class="stat-correct" id="stat-correct">Đúng: 0</span>
+        <span class="stat-wrong" id="stat-wrong">Sai / Chưa làm: 0</span>
+        <span id="stat-percent">Tỷ lệ: 0%</span>
+      </div>
+    </div>
+
+    <form id="quiz-form" onsubmit="event.preventDefault(); gradeQuiz();">
+      <div id="quiz-container"></div>
+
+      <div class="actions">
+        <button type="submit" class="btn-submit">Nộp bài</button>
+        <button type="button" class="btn-reset" onclick="resetQuiz()">Làm lại</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        title: "PART B: LEXICO & GRAMMAR (2.0 pts)",
+        subtitle: "Choose the best answer A, B, C, or D to complete each sentence.",
+        items: [
+          {
+            id: 11, type: "mcq",
+            text: "11. (Word form) Ninh Binh is famous for its ________ landscapes, including Trang An and Tam Coc.",
+            options: { A: "beauty", B: "beautiful", C: "beautifully", D: "beautify" },
+            answer: "B",
+            explanation: "Trước danh từ 'landscapes' cần một tính từ (beautiful)."
+          },
+          {
+            id: 12, type: "mcq",
+            text: "12. (Word choice) Local artisans in Van Lam Village are very skillful at making ________ embroidery.",
+            options: { A: "traditional", B: "noisy", C: "crowded", D: "polluted" },
+            answer: "A",
+            explanation: "'traditional embroidery' nghĩa là nghề thêu truyền thống."
+          },
+          {
+            id: 13, type: "mcq",
+            text: "13. (Word choice - Synonym) Protecting the ancient heritage of Hoa Lu is <u>essential</u> for future generations.",
+            options: { A: "unnecessary", B: "vital", C: "boring", D: "simple" },
+            answer: "B",
+            explanation: "'essential' (thiết yếu, quan trọng) đồng nghĩa với 'vital'."
+          },
+          {
+            id: 14, type: "mcq",
+            text: "14. (Collocation) We should ________ a balance between studying and relaxing to stay healthy.",
+            options: { A: "make", B: "do", C: "keep", D: "take" },
+            answer: "C",
+            explanation: "Cụm từ cố định: 'keep a balance' (giữ sự cân bằng)."
+          },
+          {
+            id: 15, type: "mcq",
+            text: "15. (Phrasal verb) My grandparents often ________ traditional folk stories from generation to generation.",
+            options: { A: "pass down", B: "cut down", C: "look down", D: "break down" },
+            answer: "A",
+            explanation: "'pass down' nghĩa là truyền lại (cho thế hệ sau)."
+          },
+          {
+            id: 16, type: "mcq",
+            text: "16. (Wish) I wish I ________ live closer to Trang An so I could visit it every weekend.",
+            options: { A: "can", B: "could", C: "will", D: "may" },
+            answer: "B",
+            explanation: "Câu ước ở hiện tại (wish + S + could + V) diễn tả điều không có thật ở hiện tại."
+          },
+          {
+            id: 17, type: "mcq",
+            text: "17. (Double comparative) The ________ tourists visit Ninh Binh, the more important it is to protect the environment.",
+            options: { A: "more", B: "most", C: "many", D: "much" },
+            answer: "A",
+            explanation: "Cấu trúc so sánh kép: The + comparative ..., the + comparative ... (The more tourists..., the more important...)."
+          },
+          {
+            id: 18, type: "mcq",
+            text: "18. (Wh-word + to-V) Could you tell me where ________ authentic Ninh Binh burnt rice?",
+            options: { A: "buy", B: "buying", C: "to buy", D: "bought" },
+            answer: "C",
+            explanation: "Cấu trúc từ để hỏi + to-V: 'where to buy' (mua ở đâu)."
+          },
+          {
+            id: 19, type: "mcq",
+            text: "19. (Conditional Type 1) If we ________ trash into the river, the water in Tam Coc will stay clean.",
+            options: { A: "don't throw", B: "didn't throw", C: "won't throw", D: "wouldn't throw" },
+            answer: "A",
+            explanation: "Câu điều kiện loại 1: If + S + V(hiện tại đơn), S + will + V."
+          },
+          {
+            id: 20, type: "mcq",
+            text: "20. (Language function) Lan: \"I'm really sorry for forgetting to bring your Ninh Binh guidebook.\" — Nam: \"______________________\"",
+            options: {
+              A: "Congratulations!",
+              B: "Never mind. You can bring it tomorrow.",
+              C: "Yes, please.",
+              D: "You're welcome."
+            },
+            answer: "B",
+            explanation: "Để đáp lại lời xin lỗi, ta dùng 'Never mind. You can bring it tomorrow.' (Không sao đâu, bạn có thể mang vào ngày mai)."
+          }
+        ]
+      },
+      {
+        title: "PART C: READING (2.0 pts)",
+        subsections: [
+          {
+            subtitle: "I. Read the announcement and choose the best option A, B, C, or D. (0.6 pt)",
+            passage: `
+              <h4>VISIT CUC PHUONG NATIONAL PARK</h4>
+              <p>Established in 1962, Cuc Phuong is Viet Nam's first national park located in Ninh Binh Province. It is home (21) ________ thousands of rare plants and animals.</p>
+              <p>Visitors can trek through the ancient forest, visit the Endangered Primate Rescue Center, (22) ________ learn about the Muong ethnic minority's culture.</p>
+              <p>Remember to bring comfortable shoes and help us (23) ________ this natural treasure!</p>
+            `,
+            items: [
+              {
+                id: 21, type: "mcq",
+                text: "21.",
+                options: { A: "at", B: "on", C: "to", D: "in" },
+                answer: "C",
+                explanation: "Cụm từ cố định: 'be home to ...' (là nơi cư trú/ngôi nhà của...)."
+              },
+              {
+                id: 22, type: "mcq",
+                text: "22.",
+                options: { A: "and", B: "but", C: "so", D: "although" },
+                answer: "A",
+                explanation: "Dùng 'and' để nối các hoạt động liệt kê song song."
+              },
+              {
+                id: 23, type: "mcq",
+                text: "23.",
+                options: { A: "destroy", B: "preserve", C: "ignore", D: "forget" },
+                answer: "B",
+                explanation: "'preserve' nghĩa là bảo tồn, phù hợp với ngữ cảnh bảo vệ kho báu thiên nhiên."
+              }
+            ]
+          },
+          {
+            subtitle: "II. Look at the signs/notices and choose the best answer A, B, C, or D. (0.4 pt)",
+            items: [
+              {
+                id: 24, type: "mcq",
+                text: "24. Look at the sign at Trang An boat pier. What does it mean?",
+                sign: "WEAR A LIFE JACKET<br>AT ALL TIMES ON THE BOAT",
+                options: {
+                  A: "You can take off your life jacket while rowing.",
+                  B: "You must keep your life jacket on during the boat trip.",
+                  C: "Life jackets are only for children.",
+                  D: "Do not bring life jackets on board."
+                },
+                answer: "B",
+                explanation: "Biển báo yêu cầu mặc áo phao mọi lúc trên thuyền ('at all times on the boat')."
+              },
+              {
+                id: 25, type: "mcq",
+                text: "25. Read the notice at Hoa Lu Ancient Capital. What should visitors do?",
+                sign: "DO NOT TOUCH<br>THE ANCIENT STATUES",
+                options: {
+                  A: "You can climb on the statues for photos.",
+                  B: "You should leave the statues untouched to protect them.",
+                  C: "Visitors must clean the statues.",
+                  D: "Touching statues is allowed on weekends."
+                },
+                answer: "B",
+                explanation: "Biển báo 'Do not touch the ancient statues' nghĩa là không được chạm vào tượng cổ."
+              }
+            ]
+          },
+          {
+            subtitle: "III. Read the passage and choose the best answer A, B, C, or D. (1.0 pt)",
+            passage: `
+              <h4>TRANG AN: A LIVING HERITAGE IN NINH BINH</h4>
+              <p>Located in Ninh Binh Province, Trang An Landscape Complex was recognized as a UNESCO World Heritage Site in 2014. It is unique because it combines both spectacular natural beauty and rich cultural history. The area features towering limestone mountains, peaceful valleys, and a complex network of winding rivers and water caves. Boat tours take visitors along the clear water, allowing them to admire the breathtaking scenery.</p>
+              <p>Besides its natural wonders, Trang An also contains ancient temples and archaeological sites that prove human beings lived here over 30,000 years ago. Today, local authorities work closely with residents to develop sustainable tourism. By limiting plastic waste and encouraging traditional rowing boats instead of noisy motorboats, the community ensures that this magnificent heritage stays unspoiled for future generations.</p>
+            `,
+            items: [
+              {
+                id: 26, type: "mcq",
+                text: "26. What is the main idea of the passage?",
+                options: {
+                  A: "The history of rowing boats in Viet Nam",
+                  B: "The natural, cultural value and preservation of Trang An",
+                  C: "How to build hotels in Ninh Binh",
+                  D: "The weather conditions in northern Viet Nam"
+                },
+                answer: "B",
+                explanation: "Bài đọc nói về giá trị thiên nhiên, lịch sử văn hóa và việc bảo tồn Tràng An."
+              },
+              {
+                id: 27, type: "mcq",
+                text: "27. The word \"magnificent\" in paragraph 2 is closest in meaning to ________.",
+                options: {
+                  A: "very ordinary",
+                  B: "extremely impressive and beautiful",
+                  C: "small and dark",
+                  D: "modern and noisy"
+                },
+                answer: "B",
+                explanation: "'magnificent' nghĩa là tráng lệ, hùng vĩ, rất đẹp và ấn tượng."
+              },
+              {
+                id: 28, type: "mcq",
+                text: "28. The word \"it\" in paragraph 1 refers to ________.",
+                options: {
+                  A: "Ninh Binh Province",
+                  B: "UNESCO",
+                  C: "Trang An Landscape Complex",
+                  D: "2014"
+                },
+                answer: "C",
+                explanation: "Trong câu trước nhắc đến 'Trang An Landscape Complex', nên 'it' chỉ Quần thể danh thắng Tràng An."
+              },
+              {
+                id: 29, type: "mcq",
+                text: "29. According to the passage, how old are the archaeological findings in Trang An?",
+                options: {
+                  A: "Over 1,000 years old",
+                  B: "Over 10,000 years old",
+                  C: "Over 30,000 years old",
+                  D: "Over 100,000 years old"
+                },
+                answer: "C",
+                explanation: "Thông tin trong bài: 'prove human beings lived here over 30,000 years ago'."
+              },
+              {
+                id: 30, type: "mcq",
+                text: "30. Which of the following is NOT true according to the passage?",
+                options: {
+                  A: "Trang An is both a natural and cultural heritage site.",
+                  B: "Local people use motorboats to keep the water quiet.",
+                  C: "Efforts are made to reduce plastic waste in the area.",
+                  D: "The site was recognized by UNESCO in 2014."
+                },
+                answer: "B",
+                explanation: "Bài đọc nêu rõ khuyến khích thuyền chèo truyền thống thay vì thuyền máy ồn ào ('instead of noisy motorboats')."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: "PART D: WRITING (2.0 pts)",
+        subsections: [
+          {
+            subtitle: "I. Complete the second sentence using NO MORE THAN 5 WORDS. (0.6 pt)",
+            items: [
+              {
+                id: 31, type: "text",
+                text: "31. I have never visited Bai Dinh Pagoda before. (FIRST)<br>→ This is ______________________ I have visited Bai Dinh Pagoda.",
+                placeholder: "Nhập tối đa 5 từ (VD: the first time)...",
+                answers: ["the first time"],
+                explanation: "Cấu trúc: This is the first time + S + have/has + P2."
+              },
+              {
+                id: 32, type: "text",
+                text: "32. What a pity! I don't have enough time to explore Tam Coc today. (WISH)<br>→ I ______________________ enough time to explore Tam Coc today.",
+                placeholder: "Nhập tối đa 5 từ...",
+                answers: ["wish i had", "wish I had"],
+                explanation: "Câu ước ở hiện tại: I wish I + V-ed/V2 (don't have → had)."
+              },
+              {
+                id: 33, type: "text",
+                text: "33. We must reduce the amount of plastic waste at tourist sites. (CUT)<br>→ We must ______________________ plastic waste at tourist sites.",
+                placeholder: "Nhập tối đa 5 từ...",
+                answers: ["cut down on", "cut down on the amount of"],
+                explanation: "Cụm động từ: 'cut down on' = reduce (cắt giảm)."
+              }
+            ]
+          },
+          {
+            subtitle: "II. Rearrange the words/phrases to make meaningful sentences. (0.4 pt)",
+            items: [
+              {
+                id: 34, type: "text",
+                text: "34. Hoa Lu / If / you / visit / ancient / history / you / learn / about / will / .",
+                placeholder: "Viết lại câu hoàn chỉnh...",
+                answers: [
+                  "if you visit hoa lu, you will learn about ancient history.",
+                  "if you visit hoa lu you will learn about ancient history",
+                  "if you visit hoa lu, you will learn about ancient history"
+                ],
+                displayAnswer: "If you visit Hoa Lu, you will learn about ancient history.",
+                explanation: "Câu điều kiện loại 1: If you visit Hoa Lu, you will learn about ancient history."
+              },
+              {
+                id: 35, type: "text",
+                text: "35. more / The / tourists / come / crowded / the / boats / get / .",
+                placeholder: "Viết lại câu hoàn chỉnh...",
+                answers: [
+                  "the more tourists come, the more crowded the boats get.",
+                  "the more tourists come the more crowded the boats get",
+                  "the more tourists come, the more crowded the boats get"
+                ],
+                displayAnswer: "The more tourists come, the more crowded the boats get.",
+                explanation: "Cấu trúc so sánh kép: The more tourists come, the more crowded the boats get."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    function normalizeText(str) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[’‘]/g, "'")
+        .replace(/\s+/g, " ")
+        .replace(/[.]+$/g, "");
+    }
+
+    function renderQuestion(q) {
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `q-card-${q.id}`;
+
+      const textEl = document.createElement("div");
+      textEl.className = "q-text";
+      textEl.innerHTML = q.text;
+      card.appendChild(textEl);
+
+      if (q.sign) {
+        const signEl = document.createElement("div");
+        signEl.className = "sign-box";
+        signEl.innerHTML = q.sign;
+        card.appendChild(signEl);
+      }
+
+      if (q.type === "mcq") {
+        const optsDiv = document.createElement("div");
+        optsDiv.className = "options";
+        Object.entries(q.options).forEach(([key, val]) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `q-${q.id}-opt-${key}`;
+          label.innerHTML = `
+            <input type="radio" name="q${q.id}" value="${key}">
+            <span><strong>${key}.</strong> ${val}</span>
+          `;
+          optsDiv.appendChild(label);
+        });
+        card.appendChild(optsDiv);
+      } else {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "text-input";
+        input.id = `q-${q.id}-input`;
+        input.placeholder = q.placeholder || "Nhập đáp án...";
+        input.autocomplete = "off";
+        card.appendChild(input);
+      }
+
+      const fb = document.createElement("div");
+      fb.className = "feedback";
+      fb.id = `q-${q.id}-feedback`;
+      card.appendChild(fb);
+
+      return card;
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+
+      quizData.forEach(sec => {
+        const secEl = document.createElement("section");
+        secEl.className = "section";
+
+        const titleEl = document.createElement("h2");
+        titleEl.className = "section-title";
+        titleEl.textContent = sec.title;
+        secEl.appendChild(titleEl);
+
+        if (sec.subtitle) {
+          const sub = document.createElement("p");
+          sub.style.marginBottom = "10px";
+          sub.style.fontWeight = "600";
+          sub.textContent = sec.subtitle;
+          secEl.appendChild(sub);
+        }
+
+        if (sec.items) {
+          sec.items.forEach(q => secEl.appendChild(renderQuestion(q)));
+        }
+
+        if (sec.subsections) {
+          sec.subsections.forEach(sub => {
+            const subTitle = document.createElement("div");
+            subTitle.className = "subsection-title";
+            subTitle.textContent = sub.subtitle;
+            secEl.appendChild(subTitle);
+
+            if (sub.passage) {
+              const pBox = document.createElement("div");
+              pBox.className = "passage-box";
+              pBox.innerHTML = sub.passage;
+              secEl.appendChild(pBox);
+            }
+
+            sub.items.forEach(q => secEl.appendChild(renderQuestion(q)));
+          });
+        }
+
+        container.appendChild(secEl);
+      });
+    }
+
+    function getAllQuestions() {
+      const all = [];
+      quizData.forEach(sec => {
+        if (sec.items) all.push(...sec.items);
+        if (sec.subsections) {
+          sec.subsections.forEach(sub => all.push(...sub.items));
+        }
+      });
+      return all;
+    }
+
+    function gradeQuiz() {
+      const questions = getAllQuestions();
+      let correctCount = 0;
+
+      questions.forEach(q => {
+        const fb = document.getElementById(`q-${q.id}-feedback`);
+        fb.className = "feedback show";
+
+        if (q.type === "mcq") {
+          Object.keys(q.options).forEach(key => {
+            document.getElementById(`q-${q.id}-opt-${key}`).classList.remove("correct", "wrong");
+          });
+
+          const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+          const correctLabel = document.getElementById(`q-${q.id}-opt-${q.answer}`);
+          correctLabel.classList.add("correct");
+
+          if (selected && selected.value === q.answer) {
+            correctCount++;
+            fb.classList.add("is-correct");
+            fb.innerHTML = `<strong>Chính xác!</strong> ${q.explanation || ""}`;
+          } else {
+            if (selected) {
+              document.getElementById(`q-${q.id}-opt-${selected.value}`).classList.add("wrong");
+              fb.innerHTML = `<strong>Sai.</strong> Đáp án đúng là <strong>${q.answer}</strong>. ${q.explanation || ""}`;
+            } else {
+              fb.innerHTML = `<strong>Chưa trả lời.</strong> Đáp án đúng là <strong>${q.answer}</strong>. ${q.explanation || ""}`;
+            }
+            fb.classList.add("is-wrong");
+          }
+        } else {
+          const input = document.getElementById(`q-${q.id}-input`);
+          input.classList.remove("correct", "wrong");
+          const userVal = normalizeText(input.value);
+          const validAnswers = q.answers.map(normalizeText);
+          const shownAnswer = q.displayAnswer || q.answers[0];
+
+          if (userVal && validAnswers.includes(userVal)) {
+            correctCount++;
+            input.classList.add("correct");
+            fb.classList.add("is-correct");
+            fb.innerHTML = `<strong>Chính xác!</strong> ${q.explanation || ""}`;
+          } else {
+            input.classList.add("wrong");
+            fb.classList.add("is-wrong");
+            fb.innerHTML = `<strong>Chưa đúng.</strong> Đáp án gợi ý: <strong>${shownAnswer}</strong>. ${q.explanation || ""}`;
+          }
+        }
+      });
+
+      const total = questions.length;
+      const wrongCount = total - correctCount;
+      const percent = Math.round((correctCount / total) * 100);
+
+      document.getElementById("stat-correct").textContent = `Đúng: ${correctCount}/${total}`;
+      document.getElementById("stat-wrong").textContent = `Sai / Chưa làm: ${wrongCount}`;
+      document.getElementById("stat-percent").textContent = `Tỷ lệ: ${percent}%`;
+
+      const scoreBox = document.getElementById("score-box");
+      scoreBox.style.display = "block";
+      scoreBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetQuiz() {
+      document.getElementById("quiz-form").reset();
+      document.getElementById("score-box").style.display = "none";
+
+      document.querySelectorAll(".option-label").forEach(el => {
+        el.classList.remove("correct", "wrong");
+      });
+      document.querySelectorAll(".text-input").forEach(el => {
+        el.classList.remove("correct", "wrong");
+      });
+      document.querySelectorAll(".feedback").forEach(el => {
+        el.className = "feedback";
+        el.innerHTML = "";
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
